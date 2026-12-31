@@ -10,9 +10,11 @@ stubbed image service. The author's real project lives in that same `localStorag
 park it first and restore it afterwards. That is what `park.js` is for, and it is not optional.
 
 ```
-park()    snapshot every localStorage key under __test_backup_v10, verify the read-back, hash the map
-check()   hash the live map and diff it against the parked key list  (added / removed keys)
-restore() delete every live key, write the parked map back, remove the park key, hash again
+park()        snapshot every localStorage key under __test_backup_v10 / __test_backup_v10b (two
+              copies, stale-backup guard), verify the read-back, hash the map
+check()       hash the live map and diff it against the parked key list  (added / removed keys)
+restore()     delete every live key, write the parked map back, remove both park keys, hash again
+restoreRetry() retry restore from the second copy if the first was dirtied by a concurrent tab
 ```
 
 The runners (`run-smoke.js`, `run-gen.js`, `run-fixtures.js`, `run-state-diff.js`, `make-baseline.js`) all follow
@@ -127,7 +129,7 @@ are all hung under the park, and every run restores the author's map byte-for-by
 
 **2026-09-26.12 — the baseline was intentionally regenerated.** The per-panel colour palette adds a control to every panel header, and it wraps onto a row of its own: **+74 CSS px** over the 6-panel desktop grid (two card rows) and **+214 px** on the phone single column, which is what all 14 captures showed as a `sizeChanged`. Before writing the new baseline the header was vision-verified in dark and light at desktop and phone widths; `make-baseline.js`'s `grid` subject was also aligned with `visual-diff.js`'s (close the active menu instead of `switchMenu('file')`), so the two recipes agree. The regenerated baseline then compared **12/14 pixel-identical**, the 2 `*-json` views differing by ~0.01% of pixels (the editor's text rows — the known small wobble).
 
-### Fourteen harness traps (found 2026.09.26.8, .9, .13, .18, .19, .20, .22, .23, 2026.10.11 and 2026.10.15)
+### Sixteen harness traps (found 2026.09.26.8, .9, .13, .18, .19, .20, .22, .23, 2026.10.11, 2026.10.15 and 2026.10.19)
 
 Each of these has cost time, and none of them was the app's fault. Read them before doubting a suite result.
 
@@ -180,7 +182,9 @@ Each of these has cost time, and none of them was the app's fault. Read them bef
 
 13. **Bare app names do not resolve in `page_eval` — always go through `window.__dbg`** (2026.10.11). The app's functions live inside an IIFE, so `page_eval({js:"return typeof clearPanelSelection"})` is `"undefined"` — and the visual-harness prelude's guard `if (typeof clearPanelSelection === "function")` was therefore *never* true, so the `clearPanelSelection()` in `make-baseline.js` / `visual-diff.js` never ran in any session. It stayed invisible while the panel selection had no visible bar; once the selection bar UI landed, every full-recipe run carried the dialog subject's selection (panels 1–3) into the storyboard/focus captures. Fix: call `__dbg.clearPanelSelection()` unconditionally (done 2026.10.11 in both files). Rule: in harness-injected JS never rely on a bare app name — prefix with `__dbg.` (or `window.` for the few true globals).
 
-14. **Never park over a stale `__test_backup_v10` — it nests the old backup inside the new park and fakes a dirty restore** (2026.10.15). An interrupted run (a cancelled tool call, a frozen preview) can leave `__test_backup_v10` in the live map. The next `park()` snapshots *every* key, so the stale backup — which may itself hold a fixture — gets nested inside the new park; `restore()` then reports `byteIdentical: false` on perfectly clean author data. It bit a gen run on 2026.10.15: the live map was verified byte-exact against the workspace park file plus a matching noTok hash (`a1f86f7c`), and the following runs restored clean. Rule: before any park, check the live map for a pre-existing `__test_backup_v10` — if one is there, resolve it first (restore from it only if it holds the author’s project, otherwise delete it), and never hand-park outside a runner.
+14. **Never park over a stale `__test_backup_v10` — it nests the old backup inside the new park and fakes a dirty restore** (2026.10.15). An interrupted run (a cancelled tool call, a frozen preview) can leave `__test_backup_v10` in the live map. The next `park()` snapshots *every* key, so the stale backup — which may itself hold a fixture — gets nested inside the new park; `restore()` then reports `byteIdentical: false` on perfectly clean author data. It bit a gen run on 2026.10.15: the live map was verified byte-exact against the workspace park file plus a matching noTok hash (`a1f86f7c`), and the following runs restored clean. Rule: before any park, check the live map for a pre-existing `__test_backup_v10` or `__test_backup_v10b` — `park()` now refuses with `{staleBackup:true}` if either exists; resolve it first (restore if it holds the author’s project, otherwise delete both keys), and never hand-park outside a runner. If `restore()` reports a dirty copy, `restoreRetry()` reads the second copy.
+
+15. **A `finally` clause cannot read `const`/`let` declared inside its own `try` block — hoist them to function scope** (2026.10.19). The 2026.10.19.1 build keyed prompt-history runs by panel id with `const pid` / `const run` inside `generateSinglePanel`'s `try` and read them in its `finally` — every generation threw `ReferenceError: pid is not defined` (then `run is not defined` when only `pid` was removed), while a minimal probe (`try { const pid …; await …; return … } finally { typeof pid }`) returned fine from the try body but reported both names `undefined` in the `finally`. The old code never hit this because its `finally` blocks only touched params and outer-scope bindings. Rule: anything a `finally` needs must be declared in an ancestor scope (`let pid = null, run = null;` at function top, assigned inside the `try`) — and when a suite suddenly throws `<name> is not defined` for a variable that is plainly declared, check the `try`/`finally` boundary before doubting anything else.
 
 ### Measuring the hidden-tab throttling (and whether keep-awake defeats it)
 
@@ -234,6 +238,13 @@ Three things the same run teaches:
   report fewer samples than the table above. The medians are unaffected — they are per-row, not per-run.
 - **`raf.hidden` stayed at 28 frames in total.** Keep-awake holds the timers, not the rendering — a background
   run keeps ticking while the screen is not being redrawn.
+
+## Stale-scrape watch (repo-verify.js)
+After Save-then-push, compute the FNV-of-text of the workspace `index.html` (and `main.pjs`) with
+`execute_js` `fs.readTextFile`, then run `page_eval({path:'devtests/repo-verify.js', resultPath:'scratch/repo-verify.json'})`.
+Compare the repo's `fnv` for each path against the workspace's; if `index.html` differs, the served
+page was stale at push time — re-push before reporting done. `window.__verifyFiles` can override the
+checked paths (e.g. all 18 manifest files). Never print `comicGen.githubToken`.
 
 ## Running them
 
