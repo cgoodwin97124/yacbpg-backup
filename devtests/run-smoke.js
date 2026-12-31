@@ -1,7 +1,7 @@
 const parkBody = await fs.readTextFile("devtests/park.js");
 const suiteSrc = await fs.readTextFile("devtests/smoke.page.js");
 const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
-const FNVSrc = 'function __fnv(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=(h*0x01000193)>>>0;}return h.toString(16).padStart(8,"0");}function __map(){const m={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k!=="__test_backup_v10")m[k]=localStorage.getItem(k);}return m;}function __hash(){const m=__map();return __fnv(Object.keys(m).sort().map(k=>k+"="+m[k]).join("\\n"));}';
+const FNVSrc = 'function __fnv(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=(h*0x01000193)>>>0;}return h.toString(16).padStart(8,"0");}function __map(){const m={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k!=="__test_backup_v10" && k!=="__test_backup_v10b")m[k]=localStorage.getItem(k);}return m;}function __hash(){const m=__map();return __fnv(Object.keys(m).sort().map(k=>k+"="+m[k]).join("\\n"));}';
 const fnvOf = (map) => {
   let h = 0x811c9dc5;
   const s = Object.keys(map).sort().map((k) => k + "=" + map[k]).join("\n");
@@ -20,7 +20,7 @@ try {
 try {
   const parked = await tools.page_eval({ js: parkBody + "\nreturn window.__park.park();" });
   report.parked = parked.result;
-  const dump = await tools.page_eval({ js: "const m={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k!=='__test_backup_v10')m[k]=localStorage.getItem(k);}return m;" });
+  const dump = await tools.page_eval({ js: "const m={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k!=='__test_backup_v10' && k!=='__test_backup_v10b')m[k]=localStorage.getItem(k);}return m;" });
   parkedMap = dump.result || {};
   await fs.writeTextFile("scratch/p0/parks/park-" + stamp + ".json", JSON.stringify(parkedMap, null, 1));
   await fs.writeTextFile("scratch/p0/last-park.json", JSON.stringify(parkedMap, null, 1));
