@@ -34,7 +34,7 @@ const subjects = {
   focus: "__dbg.closeStoryboard(); __dbg.closeAnalysis(); __dbg.closeJsonEditor(); __dbg.openSingleView(1);",
 };
 
-const dumpParked = "const m={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k!=='__test_backup_v10')m[k]=localStorage.getItem(k);}return m;";
+const dumpParked = "const m={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k!=='__test_backup_v10' && k!=='__test_backup_v10b')m[k]=localStorage.getItem(k);}return m;";
 await tools.page_eval({ js: parkBody + "\nreturn window.__park.park();" });
 const parkedMap = (await tools.page_eval({ js: parkBody + "\n" + dumpParked })).result || {};
 await fs.writeTextFile("scratch/p0/parks/baseline.json", JSON.stringify(parkedMap, null, 1));
@@ -115,7 +115,7 @@ if (!restored) {
   } catch (e) { report.writeBackError = String(e && e.message || e).slice(0, 120); }
 }
 try { await tools.page_refresh({}); } catch (e) {}
-const ver = await tools.page_eval({ js: "const m={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k!=='__test_backup_v10')m[k]=localStorage.getItem(k);}return {project:(JSON.parse(m['comicGen.panelState']||'{}').projectName||null), keys:Object.keys(m).length, strays:Object.keys(m).filter(k=>k.startsWith('__')), iw:innerWidth, map:m};" });
+const ver = await tools.page_eval({ js: "const m={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k!=='__test_backup_v10' && k!=='__test_backup_v10b')m[k]=localStorage.getItem(k);}return {project:(JSON.parse(m['comicGen.panelState']||'{}').projectName||null), keys:Object.keys(m).length, strays:Object.keys(m).filter(k=>k.startsWith('__')), iw:innerWidth, map:m};" });
 report.afterReload = { project: ver.result && ver.result.project, keys: ver.result && ver.result.keys, strays: ver.result && ver.result.strays, iw: ver.result && ver.result.iw };
 report.byteIdentical = !!(ver.result && fnvOf(noTok(ver.result.map)) === fnvOf(noTok(parkedMap)));
 return report;
