@@ -59,3 +59,6 @@ Reading order for a new session — start with `SESSION-START.md` (the 2-minute 
   **Answered 2026-09-26** — the digest is `REFACTOR-NOTES.md` §1, and the plan's progress is tracked there.
   Round 2 (the P2 questions) is answered too: the answers are in `questions/REFACTOR-ROUND-2-ANSWERS.md`, digested
   in `REFACTOR-NOTES.md` §1b, and the fill-in form is `src/round2-form.html` (`window.__openRound2Form()`).
+
+## SAVE-BUG RUNBOOK (Firefox)
+If every save fails with "The AI Helper is checking the previous chat. Try again shortly before saving", even on brand-new generators, it is not your code. Isolate the browser first: try Chrome; in Firefox turn Enhanced Tracking Protection off for perchance.org (shield icon, site exception); try a Private window; if that works, fully remove perchance.org under Settings / Privacy and Security / Cookies and Site Data / Manage Data, clear cached content, restart and log back in; close all Perchance tabs and wait about five minutes to clear a stuck chat session; clone the generator to test a one-gen-only failure. Report to Perchance support only after those steps. Never rewrite a generator to fix this error.
