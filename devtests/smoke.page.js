@@ -1,4 +1,4 @@
-const {__panelOverrideSet, addLibraryEntryByType, addPage, addPanel, applyKeepAwake, applyLibraryDelete, applyLibraryRename, applyPreset, buildPanelGrid, buildPanelPrompt, clearLibSelection, clearPanelSeed, clearPanelSelection, closeAnalysis, closeJsonEditor, closeSingleView, closeStoryboard, closeUserManual, copyFromPrevPanel, copySeedFromPrevPanel, countLibReferences, deletePage, deletePanel, duplicatePanel, exportSettings, exportZip, ghClose, ghPush, ghSaveSettings, jsonEditorApply, jsonEditorFindChanged, jsonEditorInput, jsonEditorReplaceAll, jsonEditorUndoApply, keepAwakeStateText, loadLibraryObjects, movePanelToPage, newPanelLibraryEntry, onPanelSelectClick, onPrefBgGenerateChange, onPrefKeepAwakeChange, openAnalysis, openFocusPanels, openGhBackup, openJsonEditor, openSingleView, openStoryboard, openUserManual, panelCopyAction, panelCutAction, panelPasteAction, panelSameSeedOn, projectKeptArray, projectLibraryArray, refreshPanelLineBase, renderLibrary, resequencePanel, resetEverything, revertPanelPrompt, saveKept, saveLibraryObjects, savePanelDescription, selectAllPanels, setPanelSameSeed, singleNav, stopKeepAwake, storyboardNavDelta, switchMenu, switchPage, toggleLayout, togglePromptEditor, undoStructuralOp, updatePanelVisibility} = window.__dbg;
+const {__panelOverrideSet, addLibraryEntryByType, addPage, addPanel, applyKeepAwake, applyLibraryDelete, applyLibraryRename, applyPreset, buildPanelGrid, buildPanelPrompt, clearLibSelection, clearPanelSeed, clearPanelSelection, closeAnalysis, closeJsonEditor, closeSingleView, closeStoryboard, closeUserManual, copyFromPrevPanel, copySeedFromPrevPanel, countLibReferences, deletePage, deletePanel, duplicatePanel, exportSettings, exportZip, ghClose, ghPush, ghSaveSettings, jsonEditorApply, jsonEditorFindChanged, jsonEditorInput, jsonEditorReplaceAll, jsonEditorUndoApply, keepAwakeStateText, loadLibraryObjects, movePanelToPage, newPanelLibraryEntry, onPanelSelectClick, onPrefBgGenerateChange, onPrefKeepAwakeChange, openAnalysis, openFocusPanels, openGhBackup, openJsonEditor, openSingleView, openStoryboard, openUserManual, panelCopyAction, panelCutAction, panelPasteAction, panelSameSeedOn, projectKeptArray, projectLibraryArray, refreshPanelLineBase, renderLibrary, resequencePanel, resetEverything, revertPanelPrompt, saveKept, saveLibraryObjects, savePanelDescription, selectAllPanels, setPanelSameSeed, singleNav, stopKeepAwake, storyboardNavDelta, switchMenu, switchPage, toggleLayout, togglePromptEditor, undoStructuralOp, clearGenQueue, closeGenMenu, enqueueQueueItems, openGenMenu, queueHasPending, syncGenFaces, updatePanelVisibility} = window.__dbg;
 window.confirm = () => true;
 window.alert = () => {};
 window.__smokePrompts = [];
@@ -33,6 +33,8 @@ const GROUPS = {
   G21: "library multi-select (batch copy to My catalogue, batch delete)",
   G23: "reference images on Characters/Locations (thumbnails, viewer, copy ask, JSON lock, delete note)",
   G22: "persistent manual Prompt edits, the revert chip, structural undo",
+  G24: "vertical image slots, hover preview above the view overlays, custom art styles",
+  G25: "the generation queue controls (split buttons, menu, sticky faces, run panel, Commands)",
   MAN: "not automatable against the unmodified build - manual check",
 };
 
@@ -121,7 +123,7 @@ async function run() {
   });
 
   await t("G0: 2 no stray __ keys before the walk", () => {
-    const strays = Object.keys(localStorage).filter((k) => k.startsWith("__") && k !== "__test_backup_v10");
+    const strays = Object.keys(localStorage).filter((k) => k.startsWith("__") && k !== "__test_backup_v10" && k !== "__test_backup_v10b");
     return strays.length ? no(JSON.stringify(strays)) : ok("clean");
   });
 
@@ -1337,6 +1339,184 @@ async function run() {
     closeJsonEditor(true);
     await sleep(200);
     return eqArr([hasKept, dirty, /problem/i.test(status), unchanged], [true, true, true, true], "hasKept,edited,refused,unchanged status=" + status.slice(0, 70));
+  });
+
+  await t("G24: 118 the vertical-slots preference stacks slots in one column and persists", async () => {
+    __dbg.applyVerticalSlots(true);
+    await sleep(150);
+    const cols = getComputedStyle(document.querySelector('.panel-imgs')).gridTemplateColumns;
+    const on = [document.body.classList.contains('slots-vertical'), $("prefVerticalSlots").checked, localStorage.getItem('comicGen.verticalSlots'), cols.split(" ").filter(Boolean).length];
+    __dbg.applyVerticalSlots(false);
+    await sleep(150);
+    const off = [document.body.classList.contains('slots-vertical'), $("prefVerticalSlots").checked, localStorage.getItem('comicGen.verticalSlots')];
+    try { localStorage.removeItem('comicGen.verticalSlots'); } catch (e) {}
+    return eqArr([on[0], on[1], on[2], on[3], off[0], off[1], off[2]], [true, true, "1", 1, false, false, "0"], "on:class,checked,stored,cols off:class,checked,stored");
+  });
+
+  await t("G24: 119 the hover preview renders above the Storyboard and Focus overlays", () => {
+    const z = (id) => parseInt(getComputedStyle($(id)).zIndex, 10);
+    const pv = z('imgPreview'), so = z('singleOverlay'), bo = z('storyboardOverlay');
+    return eqArr([pv > so, pv > bo], [true, true], "preview=" + pv + " single=" + so + " board=" + bo);
+  });
+
+  await t("G24: 120 a custom art style is created, listed, resolved and saved with its fields", async () => {
+    window.__smokePrompts.push("G24 Toon", "suite note");
+    const id = __dbg.addLibraryEntryByType("Style");
+    await settle();
+    const objs = __dbg.loadLibraryObjects();
+    const item = objs.find(o => o.id === id);
+    const shaped = !!item && item.type === "Style" && item.base === "none" && item.pos === "" && item.neg === "";
+    item.pos = "g24 extra keywords";
+    item.neg = "g24 extra negatives";
+    __dbg.saveLibraryObjects(objs);
+    await settle();
+    __dbg.renderLibrary();
+    __dbg.updatePanelSelects();
+    await sleep(200);
+    const inGlobal = [...$("presetStyle").options].some(o => o.value === id);
+    const inPanel = [...$("panel-style-1").options].some(o => o.value === id);
+    const row = !!document.querySelector(".lib-row-style");
+    const e = __dbg.resolveStyleEntry(id);
+    const kw = !!e && e.kind === "custom" && e.label === "G24 Toon" && !e.keywords.includes("comic book art") && e.keywords.includes("g24 extra keywords");
+    const neg = !!e && String(e.negatives || "").includes("g24 extra negatives");
+    const saved = ((rawState().library || []).find(x => x.id === id)) || {};
+    const kept = saved.base === "none" && saved.pos === "g24 extra keywords" && saved.neg === "g24 extra negatives";
+    __dbg.applyStyleDelete(id);
+    await settle();
+    const gone = !__dbg.customStyleItems().some(o => o.id === id);
+    return eqArr([typeof id, shaped, inGlobal, inPanel, row, kw, neg, kept, gone], ["string", true, true, true, true, true, true, true, true], "created,listed,row,resolved,saved,cleaned");
+  });
+
+  await t("G24: 121 deleting a style in use falls back to the global style", async () => {
+    window.__smokePrompts.push("G24 Doomed", "doomed note");
+    const id = __dbg.addLibraryEntryByType("Style");
+    await settle();
+    $("panel-style-1").value = id;
+    __dbg.onPanelStyleChange(1);
+    await settle();
+    const used = __dbg.countStyleUsage(id) >= 1;
+    const res = __dbg.applyStyleDelete(id);
+    await settle();
+    return eqArr([used, res && res.panels >= 1, $("panel-style-1").value, __dbg.resolveStyleEntry(id)], [true, true, "", null], "used,remapped,select-cleared,unresolvable");
+  });
+
+  await t("G24: 122 a None style sends only its own keywords and keeps the default negative safety net", async () => {
+    window.__smokePrompts.push("G24 Bare", "bare note");
+    const id = __dbg.addLibraryEntryByType("Style");
+    await settle();
+    const objs = __dbg.loadLibraryObjects();
+    objs.find(o => o.id === id).pos = "g24 bare keywords";
+    __dbg.saveLibraryObjects(objs);
+    __dbg.updatePanelSelects();
+    await settle();
+    const e = __dbg.resolveStyleEntry(id);
+    $("panel-style-1").value = id;
+    __dbg.onPanelStyleChange(1);
+    await settle();
+    const eff = __dbg.getPanelKeywords(1);
+    const posOk = !!e && e.keywords.join(", ") === "g24 bare keywords" && eff.positive.includes("g24 bare keywords") && !eff.positive.includes("comic book art");
+    const negOk = e.negatives === null && eff.negative.includes("photorealistic");
+    $("panel-style-1").value = "";
+    __dbg.onPanelStyleChange(1);
+    __dbg.applyStyleDelete(id);
+    await settle();
+    const gone = !__dbg.customStyleItems().some(o => o.id === id);
+    return eqArr([posOk, negOk, gone], [true, true, true], "own-keywords-only,safety-net,cleaned");
+  });
+
+  await t("G25: 123 every generate control is a split button with its own menu action", () => {
+    const cards = document.querySelectorAll('[id^="panel-card-"]');
+    const n = cards.length;
+    const pc = document.querySelectorAll('[data-action="w2-79"]').length;
+    const sc = document.querySelectorAll('[data-action="w2-80"]').length;
+    const dup = document.querySelectorAll('[data-action="w2-64"]').length;
+    const add = document.querySelectorAll('[data-action="w2-65"]').length;
+    const bits = [$("selMenuGenBtn"), $("selMenuGenCaret"), $("runPanelQueueGo"), $("runPanelClear"), $("menuQueueBtn"), $("focusQueueBtn"), $("genSplitMenu")].map((b) => !!b);
+    const acts = [$("runPanelQueueGo"), $("runPanelClear"), $("menuQueueBtn"), $("focusQueueBtn")].map((b) => b && b.dataset.action);
+    return eqArr([n > 0, pc, sc, dup, add, bits, acts], [true, n * 2, n * 4, n, n, [true, true, true, true, true, true, true], ["w1-192", "w1-194", "w1-192", "w1-192"]], "cards=" + n + " panelCarets,slotCarets,dup,add,bits,acts");
+  });
+
+  await t("G25: 124 the carets open the generate menu with the two choices", async () => {
+    document.querySelector('[data-action="w2-79"]').click();
+    await sleep(250);
+    const m = $("genSplitMenu");
+    const panel = [!m.hidden, [...m.querySelectorAll(".gen-choice")].map((b) => b.textContent).join("/")];
+    closeGenMenu();
+    document.querySelector('[data-action="w2-80"]').click();
+    await sleep(250);
+    const slot = [!m.hidden, [...m.querySelectorAll(".gen-choice")].map((b) => b.textContent).join("/")];
+    closeGenMenu();
+    return eqArr([panel, slot, m.hidden], [[true, "⚡ Generate now/📥 Add to queue"], [true, "⚡ Reroll now/📥 Queue this slot"], true], "panel,slot,closed");
+  });
+
+  await t("G25: 125 the sticky faces follow the stored preference and clean up", async () => {
+    try { localStorage.setItem("comicGen.genPanelDefault", "queue"); localStorage.setItem("comicGen.genSlotDefault", "queue"); } catch (e) {}
+    syncGenFaces();
+    await sleep(150);
+    const q = [[...document.querySelectorAll('[data-gen="panel"]')].every((b) => b.textContent === "📥 Queue"), [...document.querySelectorAll('[data-gen="slot"]')].every((b) => b.textContent === "📥 Queue"), $("selMenuGenBtn").textContent.indexOf("📥 Queue") === 0];
+    try { localStorage.setItem("comicGen.genPanelDefault", "now"); localStorage.setItem("comicGen.genSlotDefault", "now"); } catch (e) {}
+    syncGenFaces();
+    await sleep(150);
+    const nw = [[...document.querySelectorAll('[data-gen="panel"]')].every((b) => b.textContent === "🔄 Generate"), [...document.querySelectorAll('[data-gen="slot"]')].every((b) => b.textContent === "🔄 Generate")];
+    try { localStorage.removeItem("comicGen.genPanelDefault"); localStorage.removeItem("comicGen.genSlotDefault"); } catch (e) {}
+    syncGenFaces();
+    return eqArr([q, nw], [[true, true, true], [true, true]], "queueFaces,nowFaces");
+  });
+
+  await t("G25: 126 queueing a blank panel skips it without touching the image service", async () => {
+    if (!$("panel-card-1")) return { skip: "no panel 1 after the earlier groups" };
+    const orig = root.generateImage;
+    let calls = 0;
+    root.generateImage = async (o) => { calls++; return { dataUrl: "data:,x", inputs: o }; };
+    try {
+      try { revertPanelPrompt(1); } catch (e) {}
+      for (let s = 1; s <= 3; s++) { setVal("panel-char-select-1-" + s, "none"); setVal("panel-char-base-1-" + s, ""); setVal("panel-char-extra-1-" + s, ""); }
+      setVal("panel-loc-select-1", "none");
+      setVal("panel-loc-base-1", "");
+      setVal("panel-loc-extra-1", "");
+      setVal("panel-act-1", "");
+      await settle();
+      clearGenQueue();
+      const r = await enqueueQueueItems([{ panel: 1, slot: null }]);
+      for (let w = 0; w < 150 && queueHasPending(); w++) await sleep(100);
+      await sleep(300);
+      const rows = [...document.querySelectorAll('#runPanelRows .run-row')].map((d) => d.querySelector('.run-name').textContent + '|' + d.querySelector('.run-state').textContent);
+      const good = r.added === 1 && !queueHasPending() && calls === 0 && rows.length === 1 && rows[0] === "Panel 1|skipped";
+      clearGenQueue();
+      return good ? ok("rows=" + JSON.stringify(rows)) : no("added=" + r.added + " calls=" + calls + " rows=" + JSON.stringify(rows));
+    } finally {
+      root.generateImage = orig;
+      clearGenQueue();
+    }
+  });
+
+  await t("G25: 127 the run-panel queue buttons answer on an empty queue", async () => {
+    clearGenQueue();
+    await sleep(150);
+    $("runPanelQueueGo").click();
+    await sleep(250);
+    const empty = ($("statusEl") || {}).textContent || "";
+    $("runPanelClear").click();
+    await sleep(250);
+    const cleared = ($("statusEl") || {}).textContent || "";
+    return eqArr([/queue is empty/.test(empty), /Queue cleared/.test(cleared)], [true, true], "go=" + empty.slice(0, 60) + " clear=" + cleared.slice(0, 40));
+  });
+
+  await t("G25: 128 the command palette lists Generate queued and Clear queue", async () => {
+    document.querySelector('[data-action="w1-146"]').click();
+    await sleep(300);
+    const input = $("cmdInput");
+    if (!input) return { skip: "palette did not open" };
+    input.value = "queue";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    await sleep(300);
+    const names = [...document.querySelectorAll('#cmdList .cmd-row')].map((r) => r.textContent);
+    const hasGo = names.some((x) => x.indexOf("Generate queued") !== -1);
+    const hasClear = names.some((x) => x.indexOf("Clear queue") !== -1);
+    const closer = document.querySelector('[data-action="w1-147"]');
+    if (closer) closer.click();
+    await sleep(200);
+    return eqArr([hasGo, hasClear], [true, true], "rows=" + names.join("/").slice(0, 160));
   });
 
   await t("G19: 92 the backup assembles all eighteen files (the served page read back with a cache-buster)", async () => {
