@@ -25,7 +25,7 @@ const subjects = {
   storyboard: "__dbg.closeSingleView(); __dbg.closeAnalysis(); __dbg.closeJsonEditor(); __dbg.openStoryboard();",
   focus: "__dbg.closeStoryboard(); __dbg.closeAnalysis(); __dbg.closeJsonEditor(); __dbg.openSingleView(1);",
 };
-const dumpParked = "const m={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k!=='__test_backup_v10')m[k]=localStorage.getItem(k);}return m;";
+const dumpParked = "const m={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k!=='__test_backup_v10' && k!=='__test_backup_v10b')m[k]=localStorage.getItem(k);}return m;";
 await tools.page_eval({ js: parkBody + "\nreturn window.__park.park();" });
 const parkedMap = (await tools.page_eval({ js: parkBody + "\n" + dumpParked })).result || {};
 await fs.writeTextFile("scratch/p0/parks/visual.json", JSON.stringify(parkedMap, null, 1));
@@ -88,7 +88,7 @@ if (!restored) {
   try { await tools.page_eval({ js: "const B = " + JSON.stringify(parkedMap) + ";\nconst live=[];for(let i=0;i<localStorage.length;i++)live.push(localStorage.key(i));\nfor(const k of live)localStorage.removeItem(k);\nfor(const k of Object.keys(B))localStorage.setItem(k,B[k]);\nreturn {written:Object.keys(B).length};" }); } catch (e) {}
 }
 try { await tools.page_refresh({}); } catch (e) {}
-const ver = await tools.page_eval({ js: "const m={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k!=='__test_backup_v10')m[k]=localStorage.getItem(k);}return {project:(JSON.parse(m['comicGen.panelState']||'{}').projectName||null), keys:Object.keys(m).length, strays:Object.keys(m).filter(k=>k.startsWith('__')), map:m};" });
+const ver = await tools.page_eval({ js: "const m={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k!=='__test_backup_v10' && k!=='__test_backup_v10b')m[k]=localStorage.getItem(k);}return {project:(JSON.parse(m['comicGen.panelState']||'{}').projectName||null), keys:Object.keys(m).length, strays:Object.keys(m).filter(k=>k.startsWith('__')), map:m};" });
 report.afterReload = { project: ver.result && ver.result.project, keys: ver.result && ver.result.keys, strays: ver.result && ver.result.strays };
 report.byteIdentical = !!(ver.result && fnvOf(noTok(ver.result.map)) === fnvOf(noTok(parkedMap)));
 
