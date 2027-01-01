@@ -1,3 +1,7 @@
+### 2027-01-01 — AI-NOTES.md: what is portable + original starting directive
+- **Request (author):** other generators using the harness seem to lack an AI-NOTES.md; what in ours is portable? Do we have a record of the directive that started it? If not, what directive would start one in another AI helper?
+- **Status:** LOGGED — recon in progress; no changes made.
+
 ### 2026-12-31 — Implement remaining template/harness items here?
 - **Request (author):** "All of that is implemented now on perchance-hero. :) Do we implement here any of the stuff that hasn't yet been done?"
 - **Status:** DONE — Saved + re-pushed 18/18 files (repo-verify 18/18 FNV/len match; index.html 05239905, main.pjs da5ccd84; only comicGen.githubLastBackup moved in storage). Installed: 5-line main.pjs read-first banner + $meta.tags; header precedence line + Guide 5 Firefox save-bug runbook; dual-copy devtests/park.js (stale guard + restoreRetry) with runner key filters updated; ghPush unlisted-src guard (performance resources + scripts + links), ghTest on __dbg + global overlay buttons, direct onclick backup overlay; devtests/repo-verify.js + stale-scrape watch docs; cosmetic #embeddedVersion .19.1 bullet; 14 refreshed visual baselines (byte-identical park restore dd0e5d63, 0 failures). No generator code pushed yet — Save + re-push pending.
