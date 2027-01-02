@@ -1,3 +1,7 @@
+### 2027-01-02 — How to use perchance-template-kit.zip (DONE, answer only)
+- **Request (author):** "What is the procedure for me to make use of the perchance-template-kit.zip file?"
+- **Status:** DONE (2027-01-02, answer only; no code changes, no Save needed). Explained fresh-install path via `HANDOFF.md` into `perchance-harness-template`, import path via `docs/IMPORT-INTO-EXISTING.md` into `perchance-hero`, the three file groups (shipped 4 / repo 9 docs incl. `DIRECTIVES.md` SSOT / private-kit 4), `HARNESS_CONFIG` + PAT + Save/backup steps.
+
 > Canonical author directives (single source of truth): `DIRECTIVES.md` in this repo. Log every request here FIRST; full rules + when-to-update matrix in `DIRECTIVES.md` §3.
 
 ### 2027-01-02 — Canonical DIRECTIVES.md: single source of truth for author directives
