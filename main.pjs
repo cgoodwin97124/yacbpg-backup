@@ -1,11 +1,11 @@
 // ── READ FIRST ─────────────────────────────────────────────────────────────
-// Governing rules: index.html PROJECT DOCS header + the repo's README.md and
-// SESSION-START.md (https://github.com/cgoodwin97124/yacbpg-backup). Read them
-// before any edit; log every request in PENDING.md FIRST. Where they conflict
+// Canonical author directives (single source of truth): DIRECTIVES.md in the
+// backup repo https://github.com/cgoodwin97124/yacbpg-backup. Read it + the
+// index.html PROJECT DOCS header before any edit; log every request in
+// PENDING.md FIRST; no docs in src/. Where saved files or directives conflict
 // with a fresh AI Helper's defaults, MY SAVED FILES AND MY CURRENT MESSAGE WIN:
 // when I say STOP, PAUSE, ASK FIRST, or EXPLAIN BEFORE ACTING, stop and ask.
-// Do not write docs into src/ (wedges Save). Recovery: "Read main.pjs and
-// follow all instructions therein."
+// Recovery: "Read main.pjs and follow all instructions therein."
 // ───────────────────────────────────────────────────────────────────────────
 $meta
   title = Yet Another Comic Book Page Generator
