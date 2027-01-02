@@ -1,6 +1,8 @@
 
 # Comic Generator — Issue Log
 
+Canonical directives (including when to update this file): `DIRECTIVES.md` (single source of truth).
+
 Log of reported issues and their resolutions, newest first.
 A future AI helper session should GREP THIS FILE before diagnosing anything —
 the real root cause of a "same" symptom is usually already recorded here.
