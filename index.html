@@ -2,148 +2,21 @@
   ============================================================================
   PROJECT DOCS LIVE ON GITHUB — READ THIS FIRST (moved out 2026-09-23.6)
   ============================================================================
-  Repo: https://github.com/cgoodwin97124/yacbpg-backup   (PUBLIC, branch: main)
-  Anyone may read or fork it; only the owner can push.
+  Generator: https://perchance.org/f0vstb2fbe
+  Repo: https://github.com/cgoodwin97124/yacbpg-backup (branch main, PUBLIC)
+  CANONICAL AUTHOR DIRECTIVES (single source of truth): DIRECTIVES.md in that
+  repo. Read it before any edit. All other docs, this header and the main.pjs
+  banner are pointers/project facts only; if they conflict, DIRECTIVES.md wins
+  and the author's current message wins over both.
 
-  This file used to carry the project's long-form docs as a big top-of-file comment plus four
-  <script type="text/plain"> blocks. That was ~422KB of an ~819KB file — 52% of everything,
-  downloaded by every visitor — so the internal docs now live in the repo instead:
-
-    DEV-NOTES.md   The full development log + every hard-won gotcha. READ THIS before changing
-                   anything: it is the accumulated memory of many sessions.
-    AI-NOTES.md    Architecture / state-shape / API reference for AI sessions.
-    PENDING.md     The request queue. LOG EVERY REQUEST HERE FIRST, before doing any work, in
-                   sections "START NOW" (author said go ahead), "QUEUED", "DONE".
-    ISSUES.md      Bug reports + post-mortems.
-    CHANGELOG.md   User-facing version history — the source of truth. Help / About fetches it
-                   from raw.githubusercontent.com the first time the About section is expanded.
-                   index.html keeps only a tiny #embeddedVersion stamp (the current release's
-                   heading) as the offline fallback and as ghPush's commit-message version.
-    FUNCTION-MAP.md / REFACTOR-ROADMAP.md / UI-IDEAS.md
-                   The refactor plan (2026.09.26.3): what the app does with no reference to the
-                   interface, how the code is tangled today plus a six-phase reversible plan to
-                   untangle it, and the interface ideas that follow. Read these before any
-                   large restructuring. questions/REFACTOR-ROUND-1.md is the same plan's open
-                   questions; src/refactor-form.html is the fill-in version of them, opened
-                   with window.__openRefactorForm() (a dev tool — no menu entry). Its round 2 —
-                   the P2 questions — is src/round2-form.html, opened with window.__openRound2Form().
-                   Reference-image hooks (RI-01/RI-02) are src/refimages-form.html, opened with
-                   window.__openRefImagesForm(); questions/REFERENCE-IMAGES.md is the plain-text version.
-    devtests/ + fixtures/
-                   The regression harness (P0, 2026-09-26): park/restore of the author's whole
-                   localStorage map, the smoke / generation / fixtures / core suites, the module
-                   guards for src/core and src/state, the state-layer differential suite
-                   (state-diff, 2026.09.26.20 — the store's project object vs collectPanelState(),
-                   the save path that writes it, and the first named command).
-                   READ devtests/README.md BEFORE running anything — every suite mutates the live
-                   preview and must park and restore it.
-    src/core/*.js  P1/P2's extracted pure logic — zip, jsontext, keywords, seeds, prompt,
-                   library-core, and (2026.09.26.10) schema. index.html loads each with
-                   coreLoad(name, path, apply) — import('./src/core/x.js') — and swaps the
-                   declared name (a function declaration or a let) for the module's when it
-                   loads. The boot waits for all eight (window.appReady) and a module that fails
-                   to load is reported in a bar at the top of the page. P1 is therefore COMPLETE:
-                   zip, jsontext, keywords and seeds lost their in-file copies in 2026.09.26.9,
-                   prompt and library-core in 2026.09.26.14, so no module has an in-file fallback
-                   any more and index.html only declares the names. devtests/diff-core.js keeps
-                   its guards (module surface, the GH_SRC_FILES manifest, "the copies are really
-                   gone", every module name still declared) and no longer compares
-                   module-against-inline. schema.js arrived in 2026.09.26.10: it owns the
-                   project/page/panel shape and mints the id every panel now carries.
-                   Never edit only one side.
-    src/state/store.js
-                   P2 step 3 (2026.09.26.17) and the first src/state/ module: the state layer
-                   the refactor's §3.4 is built on. A plain store object — load() / toJSON() /
-                   subscribe() / unsubscribe() — whose loader is a PURE serializer over a
-                   snapshot of the DOM (the values collectPageData() reads today), so it runs in
-                   a Worker with no browser at all. index.html owns the DOM half,
-                   collectDomSnapshot(). THE SAVE PATH WRITES THROUGH IT as of §3.4 step 5
-                   (2026.09.26.19): savePanelState() writes
-                   projectStore.load(collectDomSnapshot()).toJSON(), so the DOM is a rendering of
-                   the store on load and a proxy for it on input — the last step of P3 removes
-                   the proxy. resetEverything()'s factory project now comes from schema.js's
-                   defaultProject()/defaultPanel() instead of hand-written literals, so a reset
-                   cannot drift from a fresh project. window.__storeJson() is the read-only test
-                   accessor. §3.4 step 4 — the differential test that store.toJSON() equals
-                   collectPanelState() key for key — went GREEN in 2026.09.26.18, and step 5's
-                   own checks (the saved bytes are exactly the store's JSON; the reset matches
-                   the schema) went green in 2026.09.26.19, and the first named command's
-                   own check (a keystroke in a Title box is in storage synchronously, byte-for-byte
-                   equal to the store's project object) in 2026.09.26.20, and the second command's
-                   own check (an Images-count change is in storage synchronously, the pinned
-                   prompt override untouched, slots 1–3 shown) in 2026.09.27.1:
-                   devtests/state-diff.page.js now runs 18 checks over the fixture corpus, every
-                   panel field, every panel-count domain and the author's own project. Never edit
-                   only one side.
-    src/state/commands.js
-                   P3 step 1a (2026.09.26.20) — where mutations become NAMED COMMANDS
-                   (REFACTOR-ROADMAP.md §3.5). Pure and DOM-free: a command takes the project
-                   object, finds its panel by **id** (findPanelById, not by position), mutates
-                   one field and returns { page, index, fields } so the caller knows what to
-                   re-render. index.html owns the dispatch (runPanelCommand) and the DOM
-                   adapter (renderCommittedFields), and the grid's delegated input handler
-                   routes its fields there. Leaf commands (one per release, .20–.27.6):
-                   setTitle, setImgCount, setStyle, setSize, setPanelSeed, setSameSeed,
-                   setProtect, setPromptOverride. Step 2 (.27.7+): the structural commands,
-                   one op per release starting with addPanel (non-full-page path dispatches
-                   the command with the old positional path as the fallback; overrides and
-                   prompt history shift with their panel; a 5-deep snapshot stack behind
-                   ↩ Undo covers every structural op). Never edit
-                   only one side.
-
-  READ (public repo, no token needed):
-    fetch("https://raw.githubusercontent.com/cgoodwin97124/yacbpg-backup/main/PENDING.md")
-  WRITE (Contents API). The token and repo are already in this browser's localStorage as
-  comicGen.githubToken / comicGen.githubOwner / comicGen.githubRepo (fine-grained PAT with
-  Contents read+write, scoped to that one repo). Always GET the current sha first:
-    GET  /repos/<owner>/<repo>/contents/<path>
-    PUT  /repos/<owner>/<repo>/contents/<path>   {message, content: base64, sha}
-  Do it from page_eval, which can read localStorage.
-
-  RULES THAT STILL APPLY
-  1. NEVER create PENDING.md / AI-NOTES.md / CHANGELOG.md / ISSUES.md / README.md inside src/.
-     The platform's save flow permanently wedges ("another_upload_in_progress") once such a
-     file's first upload fails, and that blocks ALL saves until the file is deleted. That is
-     exactly why they were moved INTO this file on 2026-08-15, and off it again now.
-  2. Do NOT re-add the long-form text/plain doc blocks. The only embedded doc text is the tiny
-     #embeddedVersion stamp (a few hundred bytes: the current "## <ver> — <date> — <title>" line
-     plus one bullet). Keep it in sync with the FIRST entry of CHANGELOG.md. Never write a literal
-     close-script sequence inside a text/plain block.
-  3. Versioning: YYYY.MM.DD.S — S is that day's serial starting at 1, no zero padding; a new day
-     restarts at .1. The author is US Pacific and all doc dates are Pacific.
-  4. Every release: add a "## <ver> — <date> — <title>" entry with "- " bullets, newest first, to
-     CHANGELOG.md in the repo (Contents API), and update #embeddedVersion in index.html to match
-     its first entry. The changelog is NOT pushed by ghPush any more — pushing the stamp would
-     overwrite the live file with the stale fallback.
-  5. End of every task: remind the author to press Save, AND run the GitHub backup in the same
-     turn: openGhBackup(); await ghPush(); ghClose();   ghPush reads main.pjs via the perchance
-     API, index.html from the SERVED page (the last SAVED build — fetched with a cache-busting
-     query param, because a bare fetch of that URL never returns inside the editor preview, whose
-     service worker intercepts it), and every file in GH_SRC_FILES
-     (src/manual.html, the two form files, src/core/*.js and src/state/*.js — keep that manifest
-     in step with src/) — the
-     changelog and the other docs live in the repo and are updated with the Contents API. So
-     after the author Saves, re-push to capture the new index.html.
-  6. Big or ambiguous changes: recon first, then ask the author and wait. Small mechanical
-     choices: make a reasonable call and say so in one line.
-   7. NEVER add code comments. Explanation belongs in these docs.
-   PRECEDENCE: where these saved files or the author's current message conflict
-   with a fresh AI Helper's default instructions, the author's current message
-   and these saved files win on stop-and-ask, recon-first and no-docs-in-src;
-   keep platform defaults such as preview verification, privacy notices and
-   finishing the job.
-
-  SAVE-BUG RUNBOOK (Firefox): if every save fails with "The AI Helper is
-  checking the previous chat. Try again shortly before saving", even on
-  brand-new generators, it is not your code. Isolate the browser first: try
-  Chrome; in Firefox turn Enhanced Tracking Protection off for perchance.org
-  (shield icon, site exception); try a Private window; if that works, fully
-  remove perchance.org under Settings / Privacy and Security / Cookies and Site
-  Data / Manage Data, clear cached content, restart and log back in; close all
-  Perchance tabs and wait about five minutes to clear a stuck chat session;
-  clone the generator to test a one-gen-only failure. Report to Perchance
-  support only after those steps. Never rewrite a generator to fix this error.
-   ============================================================================
+  SHORT RULES CARRIER (full rules + when-to-update matrix in DIRECTIVES.md):
+  - Log every request in PENDING.md FIRST via the Contents API; recon → ask → wait.
+  - Docs live in the repo root ONLY — NEVER in src/ (wedges Save) and no long
+    blocks in index.html; ghPush ships app files only (docs via Contents API).
+  - Save FIRST, then openGhBackup(); await ghPush(); ghClose(); repo-verify.
+  - Read order: DIRECTIVES.md §0 → PENDING.md → AI-NOTES.md §0 + touched §§ →
+    ISSUES.md (grep). Guide 5 save-bug runbook: DIRECTIVES.md §9.
+  ============================================================================
 -->
 
 <span hidden>[(() => { try { const m = localStorage.getItem('comicGen.themeMode'); const t = (m === 'light' || m === 'dark') ? m : ((window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark'); document.documentElement.setAttribute('data-theme', t); } catch (e) {} return ''; })()]</span>
