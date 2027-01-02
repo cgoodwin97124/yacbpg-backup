@@ -1,3 +1,7 @@
+### 2027-01-02 — Compare AI-NOTES.md vs DIRECTIVES.md (DONE, answer only)
+- **Request (author):** "Compare our AI-NOTES.md and DIRECTIVES.md files. Tell me what directives each one has that the other doesn't."
+- **Status:** DONE (2027-01-02, answer only; no code changes, no Save needed). Enumerated unique directives in each + remaining duplicates in AI-NOTES §0 lines 8–9 and DOC LAYOUT; offered cleanup to match the template's clean pointer.
+
 ### 2027-01-02 — How to use perchance-template-kit.zip (DONE, answer only)
 - **Request (author):** "What is the procedure for me to make use of the perchance-template-kit.zip file?"
 - **Status:** DONE (2027-01-02, answer only; no code changes, no Save needed). Explained fresh-install path via `HANDOFF.md` into `perchance-harness-template`, import path via `docs/IMPORT-INTO-EXISTING.md` into `perchance-hero`, the three file groups (shipped 4 / repo 9 docs incl. `DIRECTIVES.md` SSOT / private-kit 4), `HARNESS_CONFIG` + PAT + Save/backup steps.
