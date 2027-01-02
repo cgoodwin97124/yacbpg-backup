@@ -8,12 +8,17 @@ extracted pure logic — seven modules: P1's six, plus P2's `schema.js`), `src/s
 state layer) and `src/state/commands.js` (P3 step 1a, the named commands). Everything else here is
 documentation for whoever works on it next.
 
-Reading order for a new session — start with `SESSION-START.md` (the 2-minute read-order + standing rules), then:
+**Canonical author directives (single source of truth): `DIRECTIVES.md`** — read
+§§0–9 before any edit. Other docs, the `index.html` header and the `main.pjs`
+banner are pointers/project facts only; if they conflict, `DIRECTIVES.md` wins,
+and the author's current message wins over both. Reading order: `SESSION-START.md`
+(2-minute read order) → `DIRECTIVES.md` → `PENDING.md` → `AI-NOTES.md` §0 + touched §§
+→ `ISSUES.md` (grep).
 
-- `DEV-NOTES.md` — the development log, last 8 `## BATCH` blocks (older batches verbatim in `archive/`). **Read the last 2 batches before changing anything.**
-- `AI-NOTES.md` — machine index for AI sessions (§0 first, then only the §§ the task touches).
 - `PENDING.md` — the request queue (START NOW / QUEUED / DONE). Log every request here FIRST.
+- `AI-NOTES.md` — machine index for AI sessions (§0 first, then only the §§ the task touches).
 - `ISSUES.md` — bug reports and post-mortems; grep it before diagnosing anything.
+- `DEV-NOTES.md` — optional deep-decision archive (no per-release mandate since 2027-01-02; older batches verbatim in `archive/`).
 - `CHANGELOG.md` — user-facing version history. Its first `## ` heading is the live version, and it must match
   the `#embeddedVersion` stamp inside `index.html`.
 - `tickets/` — the author's change-request tickets (T-01 …) with their answers, statuses and implementation notes.
@@ -61,4 +66,4 @@ Reading order for a new session — start with `SESSION-START.md` (the 2-minute 
   in `REFACTOR-NOTES.md` §1b, and the fill-in form is `src/round2-form.html` (`window.__openRound2Form()`).
 
 ## SAVE-BUG RUNBOOK (Firefox)
-If every save fails with "The AI Helper is checking the previous chat. Try again shortly before saving", even on brand-new generators, it is not your code. Isolate the browser first: try Chrome; in Firefox turn Enhanced Tracking Protection off for perchance.org (shield icon, site exception); try a Private window; if that works, fully remove perchance.org under Settings / Privacy and Security / Cookies and Site Data / Manage Data, clear cached content, restart and log back in; close all Perchance tabs and wait about five minutes to clear a stuck chat session; clone the generator to test a one-gen-only failure. Report to Perchance support only after those steps. Never rewrite a generator to fix this error.
+See `DIRECTIVES.md` §9 (single source of truth): if every save fails with "The AI Helper is checking the previous chat...", it is the browser, not your code; never rewrite a generator to fix it.
