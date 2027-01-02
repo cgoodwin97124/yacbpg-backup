@@ -2,7 +2,7 @@
 
 READ-MAP: §0 (canonical directives pointer + index, read always) → task §§ only (grep `## N.`). Detail lives in PENDING entries + optional DEV-NOTES BATCH blocks; this file is pointers + contracts + gotchas. `index.html` = the app (one IIFE). `src/core/*.js`+`src/state/*.js` = pure modules. Numbers drift per release; re-measure before quoting.
 
-## 0. Standing directives + section index
+## 0. Canonical directives pointer + section index
 
 - CANONICAL AUTHOR DIRECTIVES: `DIRECTIVES.md` (single source of truth; read before any edit). Maintenance rule: **update THIS file at the END of every operation**, as part of verify before reporting done, keeping stable `## N.` IDs (full rule + when-to-update matrix in `DIRECTIVES.md` §3).
 - Docs live in repo root ONLY (never src/ — wedges platform save; never long blocks in index.html). ghPush pushes app files only (main.pjs/index.html/forms/core/state); docs via Contents API. Repo public: raw reads need no token. Token lives ONLY in page localStorage (`comicGen.github*`); never in a file; return as `{t:…}` never top-level.
