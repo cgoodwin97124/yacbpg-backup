@@ -1,3 +1,4 @@
+> Canonical directives + when-to-update matrix: `DIRECTIVES.md` (single source of truth). DEV-NOTES is an optional deep-decision archive (no per-release mandate since 2027-01-02).
 > Archive: batches older than 2026.09.26.15 live verbatim in `archive/DEV-NOTES-2026-09-early.md`. This file keeps the last 8 batches (newest first).
 
 
